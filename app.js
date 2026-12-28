@@ -5,6 +5,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_i2j8_uz9Y5QVanTcMdYBpg_-1KPpqnJv";
 
 const SUPABASE_HEADERS = {
   apikey: SUPABASE_ANON_KEY,
+  Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
 };
 
 const MEALDB_DOMAIN = "https://themealdb.com";
