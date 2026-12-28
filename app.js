@@ -1,12 +1,13 @@
 const PROJECT_ID = "ucispwqicbazgdbjdiaf";
 const SUPABASE_HOST = `${PROJECT_ID}.supabase.co`;
 const SUPABASE_REST = `https://${SUPABASE_HOST}/rest/v1/recipes`;
-const SUPABASE_ANON_KEY = "sb_publishable_i2j8_uz9Y5QVanTcMdYBpg_-1KPpqnJv";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVjaXNwd3FpY2JhemdkYmpkaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0ODM0MTUsImV4cCI6MjExNDA1OTQxNX0.S6QVvjf61E-zhDyfFSAI6uOO9XKLdelZ6jcsOgH-aV0";
 
 const SUPABASE_HEADERS = {
   apikey: SUPABASE_ANON_KEY,
   Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
 };
+
 
 const MEALDB_DOMAIN = "https://themealdb.com";
 const MEALDB_SEARCH = `${MEALDB_DOMAIN}/api/json/v1/1/search.php?s=`;
