@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Your Food.</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🍴</span>
+      <span class="brand-name">Find Your Food.</span>
+    </div>
+    <button id="surpriseBtn" class="pill-btn light-pill">✨ Surprise me</button>
+  </header>
+
+  <section class="hero-stage">
+    <!-- Rotating Background Photo Carousel -->
+    <div class="carousel-wrapper" id="carouselWrapper">
+      <div class="carousel-track track-top" id="trackTop"></div>
+      <div class="carousel-track track-bottom" id="trackBottom"></div>
+    </div>
+
+    <!-- Centered Floating Search Card -->
+    <div class="hero-card">
+      <h1>What are you<br /><em>craving?</em></h1>
+      <p class="subtitle">
+        Something cozy, something fresh, or just a little sweet?<br />
+        Tell us what sounds good and we'll find you a bite.
+      </p>
+
+      <div class="search-pill">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="e.g. something spicy" />
+        <button id="searchBtn" class="primary-pill">Find my food →</button>
+      </div>
+
+      <p class="mood-label">Or pick a mood</p>
+      <div class="mood-row">
+        <button class="mood-chip" data-query="soup">☕ Cozy</button>
+        <button class="mood-chip" data-query="salad">🌿 Fresh</button>
+        <button class="mood-chip" data-query="spicy">🌶️ Spicy</button>
+        <button class="mood-chip" data-query="chocolate">♡ Sweet</button>
+        <button class="mood-chip" data-query="easy">⚡ Quick</button>
+      </div>
+    </div>
+
+    <!-- Carousel Controls -->
+    <div class="carousel-controls">
+      <button id="pauseCarouselBtn" class="control-pill" title="Pause/Play">❚❚</button>
+      <button id="nextPhotosBtn" class="control-pill">Next photos →</button>
+    </div>
+  </section>
+
+  <!-- Dietary & Allergen Filter Box -->
+  <section class="filter-panel">
+    <div class="filter-group">
+      <h3>Dietary restrictions</h3>
+      <div class="tag-list">
+        <button class="filter-tag" data-tag="vegetarian"><span>+</span> Vegetarian</button>
+        <button class="filter-tag" data-tag="vegan"><span>+</span> Vegan</button>
+        <button class="filter-tag" data-tag="gluten-free"><span>+</span> Gluten Free</button>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="filter-group">
+      <h3>Exclude allergens</h3>
+      <div class="tag-list">
+        <button class="filter-tag" data-tag="milk"><span>+</span> Milk</button>
+        <button class="filter-tag" data-tag="eggs"><span>+</span> Eggs</button>
+        <button class="filter-tag" data-tag="peanuts"><span>+</span> Peanuts</button>
+        <button class="filter-tag" data-tag="tree-nuts"><span>+</span> Tree nuts</button>
+        <button class="filter-tag" data-tag="wheat"><span>+</span> Wheat</button>
+        <button class="filter-tag" data-tag="soy"><span>+</span> Soy</button>
+        <button class="filter-tag" data-tag="fish"><span>+</span> Fish</button>
+        <button class="filter-tag" data-tag="shellfish"><span>+</span> Crustacean shellfish</button>
+        <button class="filter-tag" data-tag="sesame"><span>+</span> Sesame</button>
+      </div>
+    </div>
+
+    <p class="disclaimer">
+      Filters use listed ingredients only. Always check labels and ask about cross-contact before eating.
+    </p>
+  </section>
+
+  <!-- Search Results Section -->
+  <main class="results-section" id="resultsSection">
+    <div class="results-header">
+      <h2 id="resultsTitle">Recommended Bites</h2>
+      <span id="statusText"></span>
+    </div>
+    <div id="resultsGrid" class="results-grid"></div>
+  </main>
+
+  <!-- Recipe Detail Modal -->
+  <dialog id="recipeModal">
+    <div class="modal-body">
+      <button id="closeModal" class="close-btn">&times;</button>
+      <h2 id="modalTitle"></h2>
+      <p id="modalAvail" class="modal-tags"></p>
+      <h3>Ingredients</h3>
+      <ul id="modalIngredients"></ul>
+      <h3>Directions</h3>
+      <ol id="modalDirections"></ol>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
