@@ -1,8 +1,30 @@
-const API_BASE = "http://localhost:8000";
-const MEALDB_DOMAIN = "https://www.themealdb.com";
-const MEALDB_SEARCH = `${MEALDB_DOMAIN}/api/json/v1/1/search.php?s=`;
+const PROJECT_ID = "ucispwqicbazgdbjdiaf";
+const SUPABASE_HOST = `${PROJECT_ID}.supabase.co`;
+const SUPABASE_REST = `https://${SUPABASE_HOST}/rest/v1/recipes`;
+const SUPABASE_ANON_KEY = "sb_publishable_i2j8_uz9Y5QVanTcMdYBpg_-1KPpqnJv";
 
-const CAROUSEL_SIZE = 12; // Fixed total number of photos (6 top row, 6 bottom row)
+const SUPABASE_HEADERS = {
+  apikey: SUPABASE_ANON_KEY,
+};
+
+const MEALDB_DOMAIN = "https://themealdb.com";
+const MEALDB_SEARCH = `${MEALDB_DOMAIN}/api/json/v1/1/search.php?s=`;
+const CAROUSEL_SIZE = 12;
+
+const EXCLUSION_MAP = {
+  vegetarian: ["chicken", "beef", "pork", "bacon", "sausage", "ham", "turkey", "fish", "tuna", "shrimp", "meat", "lamb", "crab", "lobster"],
+  vegan: ["chicken", "beef", "pork", "bacon", "sausage", "ham", "turkey", "fish", "tuna", "shrimp", "meat", "milk", "butter", "cheese", "cream", "yogurt", "egg", "honey"],
+  "gluten-free": ["flour", "bread", "pasta", "bisquick", "cracker", "wheat", "barley", "rye", "oat", "noodle"],
+  milk: ["milk", "butter", "cheese", "cream", "yogurt", "whey", "half-and-half"],
+  eggs: ["egg"],
+  peanuts: ["peanut"],
+  "tree-nuts": ["pecan", "almond", "walnut", "cashew", "hazelnut", "pistachio", "macadamia", "pine nut"],
+  wheat: ["wheat", "flour", "bread", "pasta", "cracker", "bisquick"],
+  soy: ["soy", "tofu", "edamame", "teriyaki", "miso"],
+  fish: ["fish", "salmon", "tuna", "cod", "tilapia", "anchovy", "halibut", "trout"],
+  shellfish: ["shrimp", "crab", "lobster", "clam", "mussel", "oyster", "scallop", "prawn"],
+  sesame: ["sesame", "tahini"],
+};
 
 const DISH_KEYWORDS = [
   "pasta", "spaghetti", "lasagna", "macaroni", "noodle",
@@ -24,7 +46,21 @@ const statusText = document.getElementById("statusText");
 const modal = document.getElementById("recipeModal");
 const activeTags = new Set();
 
-// Fetch a pool of 100% real, verified image URLs from TheMealDB on startup
+function splitItems(rawText) {
+  if (!rawText) return [];
+  return rawText.split("<extra_id_99>").map((s) => s.trim()).filter(Boolean);
+}
+
+function formatRecipeRow(r) {
+  return {
+    id: r.id,
+    title: r.title,
+    available_ingredients: r.available_ingredients,
+    ingredients: splitItems(r.ingredients),
+    directions: splitItems(r.directions),
+  };
+}
+
 async function loadFallbackPool() {
   if (verifiedFallbackPool.length > 0) return verifiedFallbackPool;
   try {
@@ -78,23 +114,45 @@ async function getMatchingPhoto(title, fallbackIndex) {
 async function fetchRecipes(scrollToResults = false) {
   statusText.textContent = "Finding bites...";
   const params = new URLSearchParams();
-  if (searchInput.value.trim()) params.append("q", searchInput.value.trim());
-  activeTags.forEach((tag) => params.append("exclude_tags", tag));
+  params.append("select", "id,title,available_ingredients,ingredients,directions");
+  params.append("limit", "24");
+
+  const q = searchInput.value.trim();
+  if (q) {
+    params.append("or", `(title.ilike.*${q}*,available_ingredients.ilike.*${q}*)`);
+  }
+
+  const excludedTerms = new Set();
+  activeTags.forEach((tag) => {
+    (EXCLUSION_MAP[tag] || [tag]).forEach((term) => excludedTerms.add(term));
+  });
+
+  if (excludedTerms.size > 0) {
+    const notFilters = Array.from(excludedTerms).map(
+      (term) => `available_ingredients.not.ilike.*${term}*`
+    );
+    params.append("and", `(${notFilters.join(",")})`);
+  }
 
   try {
-    const res = await fetch(`${API_BASE}/api/recipes?${params.toString()}`);
-    const data = await res.json();
-    renderResults(data.results);
-    statusText.textContent = `${data.count} recipes found`;
+    const res = await fetch(`${SUPABASE_REST}?${params.toString()}`, {
+      headers: SUPABASE_HEADERS,
+    });
+    const rows = await res.json();
+    const recipes = Array.isArray(rows) ? rows.map(formatRecipeRow) : [];
 
-    if (!isCarouselReady && data.results.length) {
-      await initFixedCarousel(data.results);
+    renderResults(recipes);
+    statusText.textContent = `${recipes.length} recipes found`;
+
+    if (!isCarouselReady && recipes.length) {
+      await initFixedCarousel(recipes);
     }
     if (scrollToResults) {
       document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth" });
     }
   } catch (err) {
-    statusText.textContent = "Backend offline — run uvicorn main:app --reload";
+    statusText.textContent = "Could not load recipes from Supabase.";
+    console.error(err);
   }
 }
 
@@ -129,7 +187,6 @@ function renderFixedCarousel() {
   const topItems = carouselItems.slice(0, half);
   const bottomItems = carouselItems.slice(half);
 
-  // Duplicate each row twice for seamless infinite scrolling
   [...topItems, ...topItems].forEach(({ recipe, photoUrl }, idx) => {
     topTrack.appendChild(createPhotoCard(photoUrl, recipe, idx));
   });
@@ -222,9 +279,15 @@ document.querySelectorAll(".mood-chip").forEach((chip) => {
 // Surprise me button
 document.getElementById("surpriseBtn").addEventListener("click", async () => {
   try {
-    const res = await fetch(`${API_BASE}/api/random`);
-    const recipe = await res.json();
-    if (recipe.title) openRecipeModal(recipe);
+    const randomOffset = Math.floor(Math.random() * 5000);
+    const res = await fetch(
+      `${SUPABASE_REST}?select=id,title,available_ingredients,ingredients,directions&limit=1&offset=${randomOffset}`,
+      { headers: SUPABASE_HEADERS }
+    );
+    const rows = await res.json();
+    if (rows && rows[0]) {
+      openRecipeModal(formatRecipeRow(rows[0]));
+    }
   } catch (err) {
     console.error(err);
   }
